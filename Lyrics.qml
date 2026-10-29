@@ -172,6 +172,9 @@ PluginComponent {
     property bool scanLibRunning: scanLibStatus === "running"
 
     property string clockTimezones: pluginData.clockTimezones ?? "中国时间:8,日本时间:9,太平洋时间:auto"
+    readonly property bool niriAvailable: (Quickshell.env("NIRI_SOCKET") || "") !== ""
+    property bool _niriColumnBusy: false
+    property int _niriColumnPending: 0
     property bool useAlbumAccent: pluginData.useAlbumAccent ?? true
     property bool usePillAccent: pluginData.usePillAccent ?? false
     property bool showStatusIndicators: pluginData.showStatusIndicators ?? true
@@ -348,6 +351,22 @@ PluginComponent {
             console.warn("[Lyrics] 导入进程退出 code=" + exitCode + " status=" + exitStatus)
             root.scanLibStatus = exitCode === 0 ? "ok" : "fail"
             scanLibStatusTimer.start()
+        }
+    }
+
+    // niri 窗口列切换（空闲时钟滚轮使用）。niri msg 很快；若滚轮事件连续
+    // 到达，排队逐步执行，避免丢弃中间列。
+    Process {
+        id: niriColumnProc
+        command: []
+        running: false
+        onExited: (exitCode, exitStatus) => {
+            root._niriColumnBusy = false
+            if (root._niriColumnPending !== 0) {
+                var direction = root._niriColumnPending > 0 ? 1 : -1
+                root._niriColumnPending -= direction
+                root._runNiriColumn(direction)
+            }
         }
     }
 
@@ -1595,6 +1614,23 @@ PluginComponent {
         return String(h).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + sec + ampm;
     }
 
+    // 空闲时钟滚轮：切换 niri 的窗口列。direction > 0 向右，< 0 向左。
+    function switchNiriColumn(direction) {
+        if (!root.niriAvailable || direction === 0)
+            return
+        if (root._niriColumnBusy) {
+            root._niriColumnPending += direction > 0 ? 1 : -1
+            return
+        }
+        root._runNiriColumn(direction)
+    }
+
+    function _runNiriColumn(direction) {
+        root._niriColumnBusy = true
+        niriColumnProc.command = ["niri", "msg", "action", direction > 0 ? "focus-column-right" : "focus-column-left"]
+        niriColumnProc.running = true
+    }
+
     SystemClock {
         id: worldClockSource
         precision: SystemClock.Seconds
@@ -1730,6 +1766,22 @@ PluginComponent {
         return false;
     }
 
+    // 日文汉字经 CJK 统一表意文字编码，和中文无法区分；这里用平假名/片假名/
+    // 日文标点/全角假名等特征把“含汉字的日文行”和纯中文翻译区分开。
+    function _hasJapanese(s) {
+        if (!s)
+            return false;
+        for (var i = 0; i < s.length; i++) {
+            var c = s.charCodeAt(i);
+            if ((c >= 0x3040 && c <= 0x30FF) || (c >= 0xFF66 && c <= 0xFF9D)
+                    || c === 0x30FB || c === 0x3005 || c === 0x3006 || c === 0x3007
+                    || c === 0x301C || c === 0x301D || c === 0x301E || c === 0x301F
+                    || c === 0xFF5E)
+                return true;
+        }
+        return false;
+    }
+
     function _isBlocked(t) {
         if (!t || _blocklist.length === 0)
             return false;
@@ -1790,20 +1842,23 @@ PluginComponent {
                 continue;
             var origIdx = group[0];
             for (var g = 0; g < group.length; g++) {
-                if (_hasKana(lyricsLines[group[g]].text)) {
+                if (_hasJapanese(lyricsLines[group[g]].text)) {
                     origIdx = group[g];
                     break;
                 }
             }
             var transIdx = -1;
             for (var g2 = 0; g2 < group.length; g2++) {
-                if (group[g2] !== origIdx && !_hasKana(lyricsLines[group[g2]].text)) {
+                if (group[g2] !== origIdx && !_hasJapanese(lyricsLines[group[g2]].text)) {
                     transIdx = group[g2];
                     break;
                 }
             }
-            if (transIdx === -1 && group.length > 1)
+            if (transIdx === -1 && group.length > 1) {
+                // 两组文字都像同一种语言时，保留不晚于原文行的顺序，
+                // 避免把翻译行当成原文、把原文当成翻译。
                 transIdx = (group[0] === origIdx) ? group[1] : group[0];
+            }
 
             if (mode === "original") {
                 var entryO = lyricsLines[origIdx];
@@ -1882,11 +1937,25 @@ PluginComponent {
             var tx = lyricsLines[k].text || "";
             if (!tx || _isBlocked(tx))
                 continue;
-            if (!orig && _hasKana(tx)) {
+            if (!orig && _hasJapanese(tx)) {
                 orig = tx;
                 origIdx = k;
-            } else if (!trans && !_hasKana(tx))
+            } else if (!trans && !_hasJapanese(tx)) {
                 trans = tx;
+            }
+        }
+        // 同一组里没有假名，或只有一行且含汉字（如「愛や厭...」）时，不能
+        // 用假名判断哪行是原文。此时按源歌词顺序：第一行原文，第二行翻译。
+        if (!orig && trans) {
+            for (var k0 = start; k0 <= end; k0++) {
+                var tx0 = lyricsLines[k0].text || "";
+                if (!tx0 || _isBlocked(tx0))
+                    continue;
+                orig = tx0;
+                origIdx = k0;
+                break;
+            }
+            trans = "";
         }
         if (!orig) {
             // 无假名语言（中/韩/英）：清空重来，组内首行为原文、下一非屏蔽行为翻译
@@ -2043,13 +2112,25 @@ PluginComponent {
                 && root.lyricsLines[root.currentLineIndex]
                 && root._isBlocked(root.lyricsLines[root.currentLineIndex].text)
 
-            // 组件上滚轮调整播放器音量（不拦截点击）
+            // 组件上滚轮：空闲时钟时切换 niri 窗口列，播放时调整音量（不拦截点击）
             MouseArea {
                 id: wheelVolumeArea
                 anchors.fill: parent
                 acceptedButtons: Qt.NoButton
                 cursorShape: Qt.PointingHandCursor
                 onWheel: (wheel) => {
+                    if (root.idleClock) {
+                        if (!root.scrollWheelVolume) return
+                        var columnDir = 0
+                        if (wheel.pixelDelta && wheel.pixelDelta.y !== 0)
+                            columnDir = wheel.pixelDelta.y > 0 ? -1 : 1
+                        else if (wheel.angleDelta && wheel.angleDelta.y !== 0)
+                            columnDir = wheel.angleDelta.y > 0 ? -1 : 1
+                        if (columnDir === 0) return
+                        root.switchNiriColumn(columnDir)
+                        wheel.accepted = true
+                        return
+                    }
                     if (!root.scrollWheelVolume || !root.activePlayer) return
                     if (root.activePlayer.volumeSupported === false) return
                     var step = 0

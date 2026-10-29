@@ -31,7 +31,7 @@
 
 ### 🎸 More
 - Vinyl record spinning cover popup, playback controls, real-time MPRIS sync
-- Blocklist filtering, player whitelist, world clock when idle
+- Blocklist filtering, player whitelist, world clock when idle (scroll the pill to switch niri window columns)
 - Firefox video / MV auto-detection
 
 ## 📸 Screenshot
@@ -88,7 +88,7 @@ LyricsEmbed/
 | Display | Lyric Translation | `Original\|Translation` / Original only / Translation only |
 | Display | Ellipsize Long Lyrics | Truncate long lines with ellipsis |
 | Display | Auto Spin Cover | Rotate status bar cover while playing |
-| Display | Show Clock When Idle | Show H:M:S when nothing is playing |
+| Display | Show Clock When Idle | Show H:M:S when nothing is playing; scroll the pill to switch niri window columns |
 | Display | World Clock Timezones | Popup timezone list (name:UTC offset, comma separated) |
 | Display | Blocklist | Hide lyric lines containing any keyword |
 | Display | Player Whitelist | Only detect listed players; empty = all |

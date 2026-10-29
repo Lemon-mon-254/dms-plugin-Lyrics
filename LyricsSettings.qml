@@ -180,8 +180,8 @@ PluginSettings {
 
             ToggleSetting {
                 settingKey: "scrollWheelVolume"
-                label: root.isEnglish ? "Scroll Wheel Volume" : "滚轮调音量"
-                description: root.isEnglish ? "Scroll up/down on the status bar lyric pill to adjust the current player volume" : "在状态栏歌词胶囊上上下滚动鼠标滚轮调整当前播放器音量"
+                label: root.isEnglish ? "Pill Scroll Wheel" : "胶囊滚轮"
+                description: root.isEnglish ? "While playing, scroll up/down on the status bar lyric pill to adjust volume; while idle with the clock shown, scroll to switch the focused niri window column" : "播放时在状态栏歌词胶囊上滚动滚轮调整音量；未播放并显示时钟时，滚轮改为切换 niri 的窗口列"
                 defaultValue: true
             }
 
