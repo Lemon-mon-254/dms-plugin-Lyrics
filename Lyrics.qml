@@ -286,6 +286,12 @@ PluginComponent {
         fetchDebounceTimer.restart();
     }
     onCurrentArtistChanged: fetchDebounceTimer.restart()
+    onIsPlayingChanged: {
+        if (isPlaying) {
+            _syncCurrentLineToPlayer();
+            initialPositionSyncTimer.restart();
+        }
+    }
     // 插件重载/启动时如果播放器已在播放，属性初值不会触发 onCurrentTitleChanged，
     // 需要主动拉取一次，否则会一直停在“暂无歌词”。
     Component.onCompleted: fetchDebounceTimer.restart()
@@ -755,6 +761,8 @@ PluginComponent {
         root.lyricsOffset = (typeof cached.offset === "number" && isFinite(cached.offset))
             ? cached.offset : 0;
         root._suppressOffsetSave = false;
+        root._syncCurrentLineToPlayer();
+        initialPositionSyncTimer.restart();
         console.info("[Lyrics] ✓ 缓存: 已加载 \"" + title + "\" 的歌词 ("
                      + cached.lines.length + " 行" + (root.lyricsArePlain ? ", 纯文本" : "") + ")");
     }
@@ -1460,6 +1468,10 @@ PluginComponent {
         root._lastSyncedTrack = title;
         root._lastSyncedArtist = artist;
         root._cancelActiveFetch = null;
+        // 歌词可能在播放器已经播放到中途时才加载完；立即按当前位置同步，
+        // 避免一直停留在 introPhase（只显示标题/作者）直到暂停再播放。
+        root._syncCurrentLineToPlayer();
+        initialPositionSyncTimer.restart();
 
         if (source === lyricSrc.lrclib) lrclibStatus = status.found;
         if (source === lyricSrc.netease) neteaseStatus = status.found;
@@ -1713,6 +1725,39 @@ PluginComponent {
         rebuildDisplayLines();
     }
 
+    // 按播放器当前位置计算歌词行，不依赖 positionTimer 是否已经启动。
+    function _lineIndexAtPosition(pos) {
+        var adjusted = (Number(pos) || 0) + root.lyricsOffset;
+        var newIndex = -1;
+        for (var i = lyricsLines.length - 1; i >= 0; i--) {
+            if (adjusted >= lyricsLines[i].time) {
+                newIndex = i;
+                break;
+            }
+        }
+        return newIndex;
+    }
+
+    function _syncCurrentLineToPlayer() {
+        if (root.lyricsArePlain || !root.activePlayer || lyricsLines.length === 0)
+            return;
+        var pos = Number(root.activePlayer.position) || 0;
+        var newIndex = _lineIndexAtPosition(pos);
+        if (newIndex !== currentLineIndex)
+            currentLineIndex = newIndex;
+        _lastRealPos = pos;
+        _lastPosStamp = Date.now() / 1000;
+    }
+
+    // 某些 MPRIS 播放器在刚加载/切歌后的极短时间内仍报告 position=0，
+    // 稍后再同步一次，避免一直停在标题/作者。
+    Timer {
+        id: initialPositionSyncTimer
+        interval: 500
+        repeat: false
+        onTriggered: root._syncCurrentLineToPlayer()
+    }
+
     Timer {
         id: positionTimer
         interval: 200
@@ -1737,15 +1782,7 @@ PluginComponent {
                 est = len;
 
             // 应用歌词时间偏移量
-            var adjusted = est + root.lyricsOffset;
-
-            var newIndex = -1;
-            for (var i = lyricsLines.length - 1; i >= 0; i--) {
-                if (adjusted >= lyricsLines[i].time) {
-                    newIndex = i;
-                    break;
-                }
-            }
+            var newIndex = _lineIndexAtPosition(est);
             if (newIndex !== currentLineIndex)
                 currentLineIndex = newIndex;
         }
