@@ -2133,6 +2133,19 @@ PluginComponent {
             readonly property int fontSize: pluginData.lyricsFontSize || Theme.fontSizeMedium
             readonly property bool infoPaused: root.pausedState
 
+            // 暂停时如果已经有可显示的歌词，就继续显示歌词；
+            // 只有无歌词可显示时才退回标题/作者。
+            readonly property bool hasPausedLyric: {
+                if (root.lyricsLines.length === 0)
+                    return false
+                if (root.currentPair
+                        && ((root.currentPair.orig || "") !== ""
+                            || (root.currentPair.trans || "") !== ""))
+                    return true
+                return root.currentDisplayText() !== ""
+            }
+            readonly property bool pausedInfo: root.pausedState && !hasPausedLyric
+
             readonly property bool introPhase: root.hasPlayer && root.isPlaying
                 && !root.lyricsArePlain
                 && root.displayLines.length > 0
@@ -2286,7 +2299,7 @@ PluginComponent {
                                 var iartist = root.currentArtist || "";
                                 return iartist ? ((root.currentTitle || "") + " - " + iartist) : (root.currentTitle || "");
                             }
-                            if (hPillRoot.infoPaused) {
+                            if (hPillRoot.pausedInfo) {
                                 var artist = root.currentArtist || "";
                                 return artist ? ((root.currentTitle || "") + " - " + artist) : (root.currentTitle || "");
                             }
@@ -2345,7 +2358,7 @@ font.pixelSize: hPillRoot.fontSize
                     text: {
                         if (root.idleClock)
                             return root.clockText();
-                        if (hPillRoot.infoPaused || hPillRoot.introPhase || hPillRoot.instrumentalPhase || hPillRoot.blockedPhase)
+                        if (hPillRoot.pausedInfo || hPillRoot.introPhase || hPillRoot.instrumentalPhase || hPillRoot.blockedPhase)
                             return root.currentTitle || "";
                         if (hPillRoot.dualMode)
                             return root.currentPair?.orig ?? "";
@@ -2371,7 +2384,7 @@ font.pixelSize: hPillRoot.fontSize
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignLeft
                     text: {
-                        if (hPillRoot.infoPaused || hPillRoot.introPhase || hPillRoot.instrumentalPhase || hPillRoot.blockedPhase)
+                        if (hPillRoot.pausedInfo || hPillRoot.introPhase || hPillRoot.instrumentalPhase || hPillRoot.blockedPhase)
                             return root.currentArtist || "";
                         if (hPillRoot.dualMode) {
                             var t = root.currentPair?.trans ?? "";
