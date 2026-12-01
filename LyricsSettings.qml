@@ -234,7 +234,7 @@ PluginSettings {
                     anchors.centerIn: parent
                     spacing: Theme.spacingS
 
-                    DankIcon {
+                    DIcon {
                         name: importLyricsProcess.running ? "hourglass_top" : "download"
                         size: Theme.iconSizeSmall
                         color: Theme.surfaceText
@@ -327,7 +327,7 @@ PluginSettings {
                             anchors.centerIn: parent
                             spacing: Theme.spacingS
 
-                            DankIcon {
+                            DIcon {
                                 name: "refresh"
                                 size: Theme.iconSizeSmall
                                 color: Theme.surfaceText
@@ -443,6 +443,7 @@ PluginSettings {
                 importStatusText.color = Theme.error;
             }
             importStatusTimer.start();
+import qs.DCommon.Widgets
         }
     }
 

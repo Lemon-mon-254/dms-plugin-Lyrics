@@ -6,6 +6,7 @@ import qs.Common
 import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.DCommon.Widgets
 
 PluginComponent {
     id: root
@@ -2251,7 +2252,7 @@ PluginComponent {
 
                 Component {
                     id: artSourceComponent
-                    DankCircularImage {
+                    DCircularImage {
                         anchors.fill: parent
                         imageSource: root.albumArtUrl
                         fallbackIcon: "music_note"
@@ -2413,7 +2414,7 @@ font.pixelSize: hPillRoot.fontSize
         Column {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DIcon {
                 name: "lyrics"
                 size: Theme.iconSize
                 color: root.lyricsLines.length > 0 && root.usePillAccent ? MediaAccentService.accent : Theme.widgetTextColor
@@ -2450,7 +2451,7 @@ font.pixelSize: hPillRoot.fontSize
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                     name: "music_off"
                     size: Theme.iconSizeSmall
                     color: Theme.tertiary
@@ -2482,7 +2483,7 @@ font.pixelSize: hPillRoot.fontSize
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                 name: "cloud"
                 size: Theme.iconSizeSmall
                 color: root._apiStatusColor(root.neteaseStatus)
@@ -2526,7 +2527,7 @@ font.pixelSize: hPillRoot.fontSize
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                 name: "library_music"
                 size: Theme.iconSizeSmall
                 color: root._apiStatusColor(root.lrclibStatus)
@@ -2569,7 +2570,7 @@ font.pixelSize: hPillRoot.fontSize
                 anchors.centerIn: parent
                 spacing: Theme.spacingXS
 
-                DankIcon {
+                DIcon {
                 name: "storage"
                 size: Theme.iconSizeSmall
                 color: root._apiStatusColor(root.cacheStatus)
@@ -2730,7 +2731,7 @@ font.pixelSize: hPillRoot.fontSize
 
                             Component {
                                 id: popArtSourceComponent
-                                DankCircularImage {
+                                DCircularImage {
                                     anchors.fill: parent
                                     imageSource: root.albumArtUrl
                                     fallbackIcon: "music_note"
@@ -2783,7 +2784,7 @@ font.pixelSize: hPillRoot.fontSize
                             spacing: Theme.spacingS
                             width: parent.width
 
-                            DankIcon {
+                            DIcon {
                                 name: root.activePlayer && root.activePlayer.playbackState === MprisPlaybackState.Playing
                                       ? "play_circle" : "pause_circle"
                                 size: Theme.iconSize
@@ -2827,7 +2828,7 @@ font.pixelSize: hPillRoot.fontSize
 
                             Row {
                                 spacing: Theme.spacingS
-                                DankIcon {
+                                DIcon {
                                     name: "person"
                                     size: Theme.iconSizeSmall
                                     color: Theme.surfaceVariantText
@@ -2848,7 +2849,7 @@ font.pixelSize: hPillRoot.fontSize
                             Row {
                                 spacing: Theme.spacingS
                                 visible: root.currentAlbum !== ""
-                                DankIcon {
+                                DIcon {
                                     name: "album"
                                     size: Theme.iconSizeSmall
                                     color: Theme.surfaceVariantText
@@ -2995,7 +2996,7 @@ font.pixelSize: hPillRoot.fontSize
                                 height: 48
                                 visible: root.activePlayer && root.activePlayer.volumeSupported !== false
 
-                                DankSlider {
+                                DSlider {
                                     id: pvSlider
                                     anchors.fill: parent
                                     minimum: 0
@@ -3037,7 +3038,7 @@ font.pixelSize: hPillRoot.fontSize
                                             root.activePlayer.previous();
                                     }
 
-                                    DankIcon {
+                                    DIcon {
                                         anchors.centerIn: parent
                                         name: "skip_previous"
                                         size: 32
@@ -3066,7 +3067,7 @@ font.pixelSize: hPillRoot.fontSize
                                         opacity: 0.1
                                     }
 
-                                    DankIcon {
+                                    DIcon {
                                         anchors.centerIn: parent
                                         name: root.activePlayer && root.activePlayer.playbackState === MprisPlaybackState.Playing ? "pause" : "play_arrow"
                                         size: 40
@@ -3084,7 +3085,7 @@ font.pixelSize: hPillRoot.fontSize
                                             root.activePlayer.next();
                                     }
 
-                                    DankIcon {
+                                    DIcon {
                                         anchors.centerIn: parent
                                         name: "skip_next"
                                         size: 32
@@ -3116,7 +3117,7 @@ font.pixelSize: hPillRoot.fontSize
                             anchors.centerIn: parent
                             spacing: Theme.spacingXS
 
-                            DankIcon {
+                            DIcon {
                                 name: "settings"
                                 size: Theme.iconSizeSmall
                                 color: Theme.surfaceText
@@ -3159,7 +3160,7 @@ font.pixelSize: hPillRoot.fontSize
                                 anchors.fill: parent; radius: Theme.cornerRadius
                                 color: offsetMinusMA.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             }
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent; name: "remove"; size: 16
                                 color: Theme.surfaceText
                             }
@@ -3186,7 +3187,7 @@ font.pixelSize: hPillRoot.fontSize
                                 anchors.fill: parent; radius: Theme.cornerRadius
                                 color: offsetPlusMA.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             }
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent; name: "add"; size: 16
                                 color: Theme.surfaceText
                             }
@@ -3204,7 +3205,7 @@ font.pixelSize: hPillRoot.fontSize
                                 anchors.fill: parent; radius: Theme.cornerRadius
                                 color: offsetResetMA.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             }
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent; name: "restart_alt"; size: 16
                                 color: Theme.error
                             }
@@ -3227,7 +3228,7 @@ font.pixelSize: hPillRoot.fontSize
                                 anchors.fill: parent; radius: Theme.cornerRadius
                                 color: scanLibMA.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             }
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent; name: "library_music"; size: Theme.iconSizeSmall
                                 color: Theme.surfaceText
                             }
@@ -3254,7 +3255,7 @@ font.pixelSize: hPillRoot.fontSize
                                 anchors.fill: parent; radius: Theme.cornerRadius
                                 color: openCacheMA.pressed ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             }
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent; name: "folder_open"; size: Theme.iconSizeSmall
                                 color: Theme.surfaceText
                             }
@@ -3402,7 +3403,7 @@ font.pixelSize: hPillRoot.fontSize
                    : Theme.withAlpha(root.chipColor(sourceCard.sourceStatus), 0.15)
                 anchors.verticalCenter: parent.verticalCenter
 
-                DankIcon {
+                DIcon {
                 anchors.centerIn: parent
                 name: sourceCard.icon
                 size: Theme.iconSizeSmall
@@ -3439,7 +3440,7 @@ font.pixelSize: hPillRoot.fontSize
                     anchors.centerIn: parent
                     spacing: Theme.spacingXS
 
-                    DankIcon {
+                    DIcon {
                         name: root.chipIcon(sourceCard.sourceStatus)
                         size: Theme.iconSizeSmall
                         color: root.chipColor(sourceCard.sourceStatus)
@@ -3478,7 +3479,7 @@ font.pixelSize: hPillRoot.fontSize
         }
     }
 
-    // Local wrapper around DankTooltipV2. DMS 1.6.x does not ship
+    // Local wrapper around DTooltipV2. DMS 1.6.x does not ship
     // DankTooltipHost yet, so keep the hover/delay handling here instead of
     // depending on a component that is only available on newer builds.
     component LyricsTooltipHost: Item {
@@ -3550,7 +3551,7 @@ font.pixelSize: hPillRoot.fontSize
             onTriggered: tooltipHost.present()
         }
 
-        DankTooltipV2 {
+        DTooltipV2 {
             id: tooltip
         }
     }
